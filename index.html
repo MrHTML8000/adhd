@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Tiny Steps — ADHD Journal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--canvas:#F1EAD9;--ink:#243041;--ink-soft:#5B6474;--ring:#B69A6E;--dog:#C97A3B;--dog-deep:#8A4F20;--cat:#2F7A6B;--cat-deep:#1D4E45;--other:#6E4C8C;--card:#FBF7EF;--line:rgba(36,48,65,0.14)}
+[data-theme="dark"]{--canvas:#1B1F27;--ink:#EDE8DE;--ink-soft:#9BA2B0;--ring:#8A7355;--dog:#E0954D;--cat:#4FA595;--other:#9A7BC0;--card:#242A35;--line:rgba(237,232,222,0.14)}
+[data-theme="forest"]{--canvas:#1E2A22;--ink:#EAF0E6;--ink-soft:#9FB39A;--ring:#6E8C5E;--dog:#D08C4A;--cat:#5FAE95;--other:#A98AD1;--card:#26362B;--line:rgba(234,240,230,0.14)}
+[data-theme="sunset"]{--canvas:#FDEDE3;--ink:#4A2B2B;--ink-soft:#8C6B62;--ring:#D98C5F;--dog:#C9622F;--cat:#3E8C82;--other:#8C4E9E;--card:#FFF6EF;--line:rgba(74,43,43,0.14)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{--muted:var(--ink-soft);--text:var(--ink);--border:var(--line);--accent:var(--ink);transition:background-color .2s,color .2s;background:var(--canvas);font-family:'Inter',sans-serif;color:var(--ink);min-height:100vh;min-height:100dvh;font-size:clamp(16px,4.2vw,17px);overflow-x:hidden;-webkit-font-smoothing:antialiased;padding:calc(1.6rem + env(safe-area-inset-top)) calc(1rem + env(safe-area-inset-right)) calc(3rem + env(safe-area-inset-bottom)) calc(1rem + env(safe-area-inset-left))}
+button,a,input,textarea,select{touch-action:manipulation;font-family:inherit}
+:focus-visible{outline:3px solid var(--dog);outline-offset:2px}
+.wrap{max-width:900px;margin:0 auto}
+h1{font-family:'Baloo 2',sans-serif;font-size:2.1rem;font-weight:700;margin:0 0 .15rem;letter-spacing:.01em}
+.sub{color:var(--ink-soft);font-size:.95rem;margin:0 0 .6rem;line-height:1.5}
+.rack{display:flex;gap:1.1rem;flex-wrap:wrap;padding:1rem 0 1.6rem;align-items:flex-start}
+.tag{position:relative;width:128px;height:146px;background:var(--card);border-radius:14px;border:1px solid var(--line);padding:1.4rem .6rem .8rem;cursor:pointer;text-align:center;transition:transform .15s,box-shadow .15s;box-shadow:0 1px 0 var(--line);color:var(--ink);flex:0 0 auto}
+.tag:nth-child(odd){transform:rotate(-2deg)}.tag:nth-child(even){transform:rotate(2deg)}
+.tag:hover{transform:rotate(0) translateY(-3px)}
+.tag.active{box-shadow:0 0 0 2px var(--ink);transform:rotate(0) translateY(-3px)}
+.tag .hole{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;background:var(--canvas);border:2px solid var(--ring)}
+.tag .icon{font-size:1.9rem;margin:.5rem 0 .4rem}
+.tag .name{font-family:'Baloo 2',sans-serif;font-weight:600;font-size:.98rem;line-height:1.15;word-break:break-word}
+.tag .species{font-size:.68rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;margin-top:.2rem}
+@media (max-width:640px){.rack{flex-wrap:nowrap;overflow-x:auto;margin:0 -1rem;padding:1rem 1rem 1.5rem;scrollbar-width:none;-webkit-overflow-scrolling:touch}.rack::-webkit-scrollbar{display:none}.tag{width:112px;height:134px}}
+.board{background:var(--card);border-radius:16px;border:1px solid var(--line);padding:1.5rem 1.2rem 1.8rem}
+.board-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1.2rem}
+.board-head .title{font-family:'Baloo 2',sans-serif;font-weight:600;font-size:1.4rem;line-height:1.2}
+.board-head .meta{color:var(--ink-soft);font-size:.88rem;margin-top:.15rem}
+.backbtn{display:none;background:none;border:1px solid var(--line);border-radius:8px;padding:.5rem .8rem;font-size:.9rem;color:var(--ink-soft);cursor:pointer;min-height:44px;flex-shrink:0;font-weight:500}
+.backbtn.show{display:inline-flex;align-items:center}.backbtn:hover{border-color:var(--ink-soft);color:var(--ink)}
+.view{display:none}.view.on{display:block}
+.card{background:var(--canvas);border-radius:12px;padding:1rem;margin-bottom:.9rem}
+.card h2,.res h2{font-family:'Baloo 2',sans-serif;font-weight:600;font-size:1.1rem;margin-bottom:.6rem;line-height:1.25}
+.lbl{display:block;font-size:.76rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);font-weight:600;margin:.9rem 0 .35rem}
+textarea,input[type=text],input[type=tel],input[type=date],.sel{width:100%;padding:.65rem .8rem;border-radius:9px;border:1px solid var(--line);font-size:1rem;background:var(--card);color:var(--ink)}
+textarea{min-height:84px;resize:vertical}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--ink);outline-offset:1px}
+.btn{background:var(--ink);color:var(--card);border:none;border-radius:9px;padding:.7rem 1.1rem;font-weight:500;font-size:1rem;cursor:pointer;margin-top:.9rem;min-height:44px}
+.btn:hover{opacity:.9}
+.btn.alt{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn.alt:hover{border-color:var(--ink-soft)}
+.big-btn{font-size:1.1rem;padding:.9rem 1.2rem;width:100%}
+.row{display:flex;gap:.5rem;flex-wrap:wrap}
+.chip{flex:1;min-width:56px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:.6rem .3rem;font-size:1.5rem;cursor:pointer;text-align:center;color:var(--ink)}
+.chip small{display:block;font-size:.7rem;font-weight:600;color:var(--ink-soft)}
+.chip.on{border:2px solid var(--ink);background:var(--canvas)}
+.item{display:flex;gap:.7rem;align-items:flex-start;padding:.7rem .2rem;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:none}
+.item .t{flex:1;line-height:1.5;word-break:break-word}
+.x{background:none;border:none;color:var(--ink-soft);font-size:1.2rem;cursor:pointer;padding:0 .5rem;min-height:40px;min-width:40px}
+.x:hover{color:var(--ink)}
+.empty{color:var(--ink-soft);font-size:.92rem;padding:.8rem 0;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--card);padding:.7rem 1.2rem;border-radius:999px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s;z-index:40;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.bars{display:flex;gap:6px;align-items:flex-end;height:90px}
+.bar{flex:1;background:var(--cat);border-radius:6px 6px 0 0;min-height:4px;position:relative}
+.bar span{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:.7rem;font-weight:600;color:var(--ink-soft)}
+.note,.res{border-radius:10px;padding:.8rem .9rem;border:1px solid;font-size:.92rem;line-height:1.5;margin-bottom:.9rem}
+.note{background:#B3791E14;border-color:#B3791E44}
+.res{padding:1rem 1.1rem;font-size:1.02rem}
+.res.g{background:color-mix(in srgb,var(--cat) 14%,var(--card));border-color:var(--cat)}
+.res.y{background:#B3791E1f;border-color:#B3791E}
+.res.o{background:#8A2E2E1a;border-color:#8A2E2E}
+.res h2{font-size:1.3rem}
+.big-q{font-family:'Baloo 2',sans-serif;font-weight:600;font-size:clamp(22px,6vw,28px);line-height:1.35;margin:.5rem 0 1.1rem}
+.ans{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:.9rem 1rem;font-size:clamp(18px,5vw,20px);font-weight:600;margin-bottom:.6rem;cursor:pointer;color:var(--ink);min-height:62px}
+.ans small{display:block;font-weight:400;color:var(--ink-soft);font-size:.85rem;margin-top:2px}
+.ans:hover,.ans.on{border-color:var(--ink);background:var(--canvas);box-shadow:0 0 0 1px var(--ink)}
+.prog{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin:.4rem 0 .3rem}.prog i{display:block;height:100%;background:var(--dog);transition:width .3s}
+.sec{font-weight:600;font-size:.8rem;color:var(--dog);text-transform:uppercase;letter-spacing:.05em}
+.steps li{margin:0 0 .5rem 1.3rem;line-height:1.55}
+.task,.act{display:flex;align-items:center;gap:.75rem;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.75rem .85rem;margin-bottom:.6rem;color:var(--ink);font-size:1rem}
+.task{font-weight:500;cursor:pointer;min-height:60px;font-size:clamp(17px,4.6vw,19px)}
+.task .tk,.act .ck{width:34px;height:34px;border-radius:50%;border:2px solid var(--ink-soft);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:var(--card);flex-shrink:0;cursor:pointer;padding:0}
+.task .te{font-size:1.6rem}
+.task.done,.act.done{background:color-mix(in srgb,var(--cat) 14%,var(--card));border-color:var(--cat)}
+.task.done .tk,.act.done .ck{background:var(--cat);border-color:var(--cat)}
+.task.edit{cursor:default}
+.act .mid{flex:1;min-width:0}
+.act .nm{font-weight:600;font-size:clamp(16px,4.5vw,18px);line-height:1.3}
+.act .ds{font-size:.9rem;line-height:1.5;color:var(--ink-soft);margin-top:.2rem}
+.play{width:54px;height:54px;border-radius:50%;border:none;background:var(--ink);color:var(--card);font-size:1.3rem;cursor:pointer;flex-shrink:0}
+.play:active{transform:scale(.94)}
+.cat{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;padding:.2rem .55rem;border-radius:999px;color:var(--card);margin-right:.4rem;display:inline-block}
+.c-Movement{background:var(--dog)}.c-Focus{background:var(--other)}.c-Calm{background:var(--cat)}.c-Play{background:var(--ring)}
+.badge{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.03em;padding:.2rem .55rem;border-radius:999px;display:inline-block}
+.badge.overdue{background:#8A2E2E;color:#FBEAEA}.badge.soon{background:#B3791E;color:#FFF6E4}.badge.upcoming{background:var(--line);color:var(--ink-soft)}
+#p-panel{position:sticky;top:8px;z-index:4;box-shadow:0 6px 16px rgba(0,0,0,.14);text-align:center;border:1px solid var(--line);background:var(--card)}
+details summary{font-weight:600;font-size:1rem;cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--ink)}
+.drow{display:flex;justify-content:space-between;gap:1rem;padding:.65rem 0;border-bottom:1px solid var(--line);line-height:1.45;font-size:.95rem}
+.drow:last-child{border-bottom:none}.drow span:first-child{font-size:.76rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);font-weight:600;flex-shrink:0;padding-top:.15rem}.drow span:last-child{text-align:right;word-break:break-word}
+.drow a{color:var(--ink);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1rem}
+.stat{background:var(--canvas);border-radius:10px;padding:.75rem .9rem}
+.stat .label{font-size:.7rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.05em}
+.stat .val{font-family:'Baloo 2',sans-serif;font-size:1.4rem;font-weight:600;margin-top:.1rem}
+@media (max-width:420px){.stats{grid-template-columns:1fr}}
+.modal-bg{position:fixed;inset:0;background:rgba(36,48,65,.45);display:none;align-items:center;justify-content:center;padding:1rem;z-index:30}
+.modal-bg.open{display:flex}
+.modal{background:var(--card);border-radius:14px;padding:1.5rem;width:100%;max-width:340px}
+.modal h3{font-family:'Baloo 2',sans-serif;font-size:1.25rem;margin-bottom:.4rem}
+.theme-pick{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.4rem}
+.theme-pick button{padding:.6rem .9rem;border-radius:9px;border:1px solid var(--line);background:var(--canvas);color:var(--ink);cursor:pointer;font-size:.95rem;min-height:44px}
+.theme-pick button.sel{border:2px solid var(--ink);font-weight:600}
+#splash{position:fixed;inset:0;background:var(--canvas);z-index:60;display:flex;align-items:center;justify-content:center;font-size:4rem;animation:sp .5s ease .7s forwards}
+@keyframes sp{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}#splash{animation-duration:.01s;animation-delay:0s}}
+@media print{.rack,.noprint,.linkbtn,details,.backbtn,h1,.brand,.sub,#splash{display:none!important}body{background:#fff;color:#000;padding:0}.board{border:none}}
+.modal-bg.full{padding:0;background:rgba(36,48,65,.55);z-index:50;align-items:stretch}
+.qmodal{background:var(--card);width:100%;max-width:640px;height:100%;overflow-y:auto;padding:calc(1rem + env(safe-area-inset-top)) 1.1rem calc(1.5rem + env(safe-area-inset-bottom));margin:0 auto}
+.qhead{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-bottom:.6rem}
+@media (min-width:700px){.modal-bg.full{padding:2rem;align-items:center}.qmodal{height:auto;max-height:100%;border-radius:16px;padding:1.5rem}}
+body.noscroll{overflow:hidden}
+#q-conf{z-index:70}.toast{z-index:80}
+body[data-size="large"]{zoom:1.12}body[data-size="xl"]{zoom:1.25}
+.meal-in{width:100%;margin-top:.4rem;padding:.5rem .7rem;font-size:.95rem}
+
+h1{font-size:1.7rem}
+.top{display:flex;align-items:center;justify-content:space-between}
+.gear{background:none;border:none;font-size:1.5rem;color:var(--ink-soft);min-width:44px;min-height:44px;cursor:pointer}
+.gear:hover{color:var(--ink)}
+.sub{margin:0 0 .4rem;font-size:.92rem}
+.rack{gap:.7rem;padding:.6rem 0 1.2rem}
+.tag,.tag:nth-child(odd),.tag:nth-child(even),.tag:hover,.tag.active{transform:none}
+.tag{width:92px;height:auto;min-height:98px;padding:1.1rem .4rem .6rem;border-radius:12px;box-shadow:none}
+.tag .hole{top:8px;width:9px;height:9px;border-width:1.5px}
+.tag .icon{font-size:1.5rem;margin:.35rem 0 .25rem}
+.tag .name{font-size:.8rem}
+.tag .species{display:none}
+.tag.active{box-shadow:0 0 0 1.5px var(--ink)}
+@media (max-width:640px){.rack{padding:.6rem 1rem 1.2rem}.tag{width:88px}}
+.board{padding:1.2rem 1rem 1.5rem;border-radius:14px}
+.board-head .title{font-size:1.25rem}
+.card{padding:.9rem}
+.set{max-width:300px;padding:1rem 1.2rem}
+.set-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:.3rem}
+.set-h h3{font-size:1.05rem;margin:0}
+.set-r{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem 0;border-top:1px solid var(--line);font-size:.95rem}
+.swatches{display:flex;gap:.5rem}
+.swatches button{width:36px;height:36px;border-radius:50%;background:var(--sw);border:1px solid var(--line);cursor:pointer;padding:0}
+.swatches button.sel{box-shadow:0 0 0 2px var(--card),0 0 0 3.5px var(--ink)}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{background:none;border:none;color:var(--ink);padding:.3rem .85rem;min-height:40px;cursor:pointer;font-weight:600;font-size:1rem}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.sel{background:var(--ink);color:var(--card)}
+.qa{display:flex;justify-content:space-between;gap:1rem;padding:.6rem 0;border-bottom:1px solid var(--line);font-size:.92rem;line-height:1.45}
+.qa b{flex-shrink:0;text-align:right;max-width:42%;font-weight:600}.qa.flag b{color:var(--dog)}
+.qa-h{font-family:'Baloo 2',sans-serif;font-size:1rem;font-weight:600;margin:1rem 0 .1rem}
+</style></head><body>
+<div id="splash" aria-hidden="true">🌱</div>
+<div class="wrap">
+<div class="top"><h1>Tiny Steps</h1><button class="gear" aria-label="Settings" onclick="openSet()">⚙︎</button></div>
+<p class="sub">A gentle ADHD journal for kids. Tap a tag to begin.</p>
+<div class="rack" id="rack"></div>
+<div class="board" id="board">
+<div class="board-head"><div><div class="title" id="bt"></div><div class="meta" id="bm"></div></div><button class="backbtn" id="backbtn" onclick="show('home')">\u2039 Home</button></div>
+
+<section class="view" id="v-home">
+  <div class="stats" id="h-stats"></div>
+  <p class="sub" style="font-size:.85rem">A self-tracking tool, not medical advice. Your entries stay on this device.</p>
+</section>
+
+<section class="view" id="v-child"><div id="c-box"></div></section>
+
+<section class="view" id="v-miles"><div id="ml-box"></div></section>
+
+<section class="view" id="v-doctor">
+  <div id="d-alert"></div>
+  <div class="card"><h2>Child and Doctor Info</h2><div id="d-info"></div></div>
+  <div class="card"><h2>Reminders</h2><div id="d-rem"></div>
+    <details><summary>＋ Add reminder</summary>
+    <label class="lbl" for="dr-t">What is it for?</label><input type="text" id="dr-t" placeholder="Example: ADHD follow-up visit">
+    <label class="lbl" for="dr-d">Date</label><input type="date" id="dr-d" class="sel">
+    <button class="btn" onclick="dRemAdd()">Add reminder</button></details></div>
+  <div class="card"><h2>Medications</h2><div id="d-med"></div>
+    <details><summary>＋ Add medication</summary>
+    <p style="color:var(--muted);font-weight:700;margin:6px 0">Write exactly what the doctor prescribed.</p>
+    <label class="lbl" for="dm-t">Medicine name</label><input type="text" id="dm-t">
+    <label class="lbl" for="dm-d">How and when to take it</label><input type="text" id="dm-d">
+    <button class="btn" onclick="dMedAdd()">Add medication</button></details></div>
+  <div class="card"><h2>Vaccinations</h2><div id="d-vac"></div>
+    <details><summary>＋ Add vaccination</summary>
+    <label class="lbl" for="dv-t">Vaccine name</label><input type="text" id="dv-t">
+    <label class="lbl" for="dv-d">Date given</label><input type="date" id="dv-d" class="sel">
+    <button class="btn" onclick="dVacAdd()">Add vaccination</button></details></div>
+  <div class="card"><h2>From this app</h2><div id="d-app"></div></div>
+  <div class="card"><h2>Child ADHD Check: all answers</h2><div id="d-qa"></div></div>
+  <div class="card"><h2>Questions for the doctor <span id="d-qn" style="color:var(--muted);font-size:.85rem;font-weight:400"></span></h2><div id="d-q"></div><div class="noprint"><button class="btn" onclick="dqOpen()">＋ Add question</button></div></div>
+  <div class="noprint"><button class="btn big-btn" onclick="window.print()">Print for the doctor</button></div>
+</section>
+
+<section class="view" id="v-kids"><div id="k-box"></div></section>
+
+<section class="view" id="v-food">
+  <div id="f-box"></div>
+  <div class="card"><h2>Food notes</h2><textarea id="f-note" placeholder="Foods your child likes, dislikes, or reacts to. Write any allergies here."></textarea><button class="btn" onclick="fNote()">Save notes</button></div>
+  <div class="note">No food causes or cures ADHD. Regular meals and water can help with energy and mood. Ask the doctor before changing your child\u2019s diet, and watch for allergies.</div>
+</section>
+
+<section class="view" id="v-journal">
+  <div class="card"><h2 id="j-d"></h2>
+    <label class="lbl" for="j-a">One thing that went okay today</label><textarea id="j-a"></textarea>
+    <label class="lbl" for="j-b">What is taking up space in my head?</label><textarea id="j-b"></textarea>
+    <label class="lbl" for="j-c">The ONE thing for tomorrow</label><input type="text" id="j-c">
+    <button class="btn" onclick="jSave()">Save entry</button></div>
+  <div class="card"><h2>Past entries</h2><div id="j-list"></div></div>
+</section>
+
+<section class="view" id="v-play">
+  <div class="card" id="p-panel"></div>
+  <div class="card"><h2>Today's activities <span id="p-count" style="color:var(--muted);font-size:15px"></span></h2><p style="color:var(--muted);font-weight:700;margin-bottom:10px">Press ▶ to start the timer. Tap the circle when done.</p><div id="p-list"></div></div>
+  <details class="card"><summary>＋ Add my own activity</summary>
+    <label class="lbl" for="p-n">Name</label><input type="text" id="p-n" placeholder="Example: Hide and seek">
+    <label class="lbl" for="p-c">Type</label><select class="sel" id="p-c"><option>Movement</option><option>Focus</option><option>Calm</option><option>Play</option></select>
+    <label class="lbl" for="p-m">Minutes</label><select class="sel" id="p-m"><option>3</option><option selected>5</option><option>8</option><option>10</option><option>15</option><option>20</option></select>
+    <label class="lbl" for="p-d">What to do</label><input type="text" id="p-d" placeholder="Short instructions">
+    <button class="btn" onclick="pAdd()">Add activity</button></details>
+  <button class="btn alt" id="p-editbtn" onclick="pEdit()">Edit list</button>
+</section>
+
+<section class="view" id="v-mood">
+  <div class="card"><h2 id="m-d"></h2>
+    <span class="lbl">Mood</span><div class="row" id="m-mood"></div>
+    <span class="lbl">Energy</span><div class="row" id="m-en"></div>
+    <span class="lbl">Focus</span><div class="row" id="m-fo"></div>
+    <label class="lbl" for="m-nt">Anything that helped or hurt today?</label><textarea id="m-nt"></textarea>
+    <button class="btn" onclick="mSave()">Save check-in</button></div>
+  <div class="card"><h2>Last 7 days: mood</h2><div class="bars" id="m-bars"></div><div style="height:22px"></div><p id="m-ins" style="line-height:1.5;font-weight:600"></p></div>
+</section>
+
+</div></div>
+<div class="modal-bg" id="ms-bg" onclick="if(event.target===this)msClose()"><div class="modal"><h3 id="ms-t">Add milestone</h3>
+<label class="lbl" for="ms-n">What can your child do?</label><input type="text" id="ms-n" placeholder="Example: Ties shoelaces">
+<label class="lbl" for="ms-a">Age (and up)</label><select class="sel" id="ms-a"></select>
+<label class="lbl" for="ms-c">Type</label><select class="sel" id="ms-c"><option>Attention</option><option>Self-control</option><option>Daily living</option><option>Social</option><option>Other</option></select>
+<div class="row"><button class="btn" style="flex:1" onclick="msSave()">Save</button><button class="btn alt" style="flex:1" onclick="msClose()">Cancel</button></div>
+<button class="btn alt" id="ms-del" style="width:100%;display:none" onclick="msDel()">Delete this milestone</button></div></div>
+<div class="modal-bg" id="dq-bg" onclick="if(event.target===this)dqClose()"><div class="modal"><h3 id="dq-t">Add question</h3>
+<label class="lbl" for="dq-q">Question</label><textarea id="dq-q" placeholder="What do you want to ask the doctor?"></textarea>
+<label class="lbl" for="dq-a">Doctor\u2019s answer (optional)</label><textarea id="dq-a" placeholder="Write the answer here during the visit"></textarea>
+<div class="row"><button class="btn" style="flex:1" onclick="dqSave()">Save</button><button class="btn alt" style="flex:1" onclick="dqClose()">Cancel</button></div>
+<button class="btn alt" id="dq-del" style="width:100%;display:none" onclick="dqDel()">Delete this question</button></div></div>
+<div class="modal-bg full" id="r-bg" onclick="if(event.target===this)rClose2()"><div class="qmodal" role="dialog" aria-modal="true" aria-label="All answers"><div class="qhead"><h3 style="font-family:'Baloo 2',sans-serif;font-size:1.15rem">All answers</h3><button class="backbtn show" onclick="rClose2()">\u2715 Close</button></div><div id="r-body"></div></div></div>
+<div class="modal-bg full" id="q-bg" onclick="if(event.target===this)qExit()"><div class="qmodal" role="dialog" aria-modal="true" aria-label="Child ADHD check questions"><div class="qhead"><span class="sec" id="q-sec"></span><button class="backbtn show" id="q-exit" onclick="qExit()">\u2715 Exit</button></div><div id="q-body"></div></div></div>
+<div class="modal-bg" id="q-conf" role="alertdialog" aria-modal="true" aria-labelledby="qc-t"><div class="modal"><h3 id="qc-t">Exit the check?</h3><p style="line-height:1.55;margin:.4rem 0 .6rem">Are you sure? If you exit now, your answers for this check will be lost.</p><div class="row"><button class="btn" id="qc-keep" style="flex:1" onclick="qKeep()">Keep going</button><button class="btn alt" style="flex:1" onclick="qLeave()">Yes, exit</button></div></div></div>
+<div class="modal-bg" id="set-bg" onclick="if(event.target===this)this.classList.remove('open')"><div class="modal set"><div class="set-h"><h3>Settings</h3><button class="x" aria-label="Close" onclick="$('set-bg').classList.remove('open')">\u2715</button></div>
+<div class="set-r"><span>Theme</span><div class="swatches" id="theme-pick"><button data-theme="light" style="--sw:#F1EAD9" aria-label="Light"></button><button data-theme="dark" style="--sw:#1B1F27" aria-label="Dark"></button><button data-theme="forest" style="--sw:#1E2A22" aria-label="Forest"></button><button data-theme="sunset" style="--sw:#FDEDE3" aria-label="Sunset"></button></div></div>
+<div class="set-r"><span>Text size</span><div class="seg" id="size-pick"><button data-size="normal" aria-label="Normal">A</button><button data-size="large" aria-label="Large" style="font-size:1.15em">A</button><button data-size="xl" aria-label="Extra large" style="font-size:1.35em">A</button></div></div>
+<div class="set-r"><span>Backup</span><div class="seg"><button onclick="exportData()" aria-label="Save backup file">Save</button><button onclick="$('imp').click()" aria-label="Load backup file">Load</button></div></div>
+<p id="set-last" style="font-size:.8rem;color:var(--ink-soft);line-height:1.4"></p>
+<input type="file" id="imp" accept=".json,application/json" hidden onchange="importData(this)"></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const S={get(k,d){try{const v=localStorage.getItem('adhd_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('adhd_'+k,JSON.stringify(v))}catch(e){}}};
+const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>dk(new Date());
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nice=k=>new Date(k+'T00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+function toast(m){let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');document.body.appendChild(t)}t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1800)}
+
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!==K&&!qOn&&!pIv)location.reload()});
+/* NAV */
+const T=[['home','🏠','Home','Welcome. Today at a glance.','START'],['child','🧒','Child ADHD Check','25 easy questions, clear result','SCREENING'],['miles','🏅','Milestones','10 skills to grow, step by step','GROW'],['kids','🌟','Daily Routine','Brush teeth, make bed, and more','DAILY'],['play','🎈','Recreational','Games, movement, calm + timer','FUN'],['food','🍎','Food','Meals, water, and food groups','EAT'],['journal','📓','Daily Journal','Three quick prompts','WRITE'],['mood','🌦️','Mood & Energy','Spot your patterns','TRACK'],['doctor','🩺','Doctor Page','Doctor info, reminders, medicines','HEALTH']];
+$('rack').innerHTML=T.map(t=>`<button class="tag" data-v="${t[0]}" onclick="show('${t[0]}')" aria-label="${t[2]}"><span class="hole"></span><div class="icon">${t[1]}</div><div class="name">${t[2]}</div><div class="species">${t[4]}</div></button>`).join('');
+function show(v,np){const t=T.find(x=>x[0]===v)||T[0];document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('.rack .tag').forEach(b=>b.classList.toggle('active',b.dataset.v===v));$('backbtn').classList.toggle('show',v!=='home');$('bt').textContent=t[1]+' '+t[2];$('bm').textContent=t[3];if(v==='home')hRender();if(v==='doctor')dRender();S.set('tab',v);window.scrollTo(0,0);if(!np){try{history.pushState({v:v},'')}catch(e){}}}
+function hRender(){const all=KR_SEC.flatMap(x=>KT[x[0]]),dn=(KD[today()]||[]).filter(id=>all.some(x=>x.id===id)).length,att=DREM.filter(r=>dDiff(r.d)<=7).length;$('h-stats').innerHTML=`<div class="stat"><div class="label">Routine today</div><div class="val">${dn} of ${all.length}</div></div><div class="stat"><div class="label">Milestones</div><div class="val">${msDone()} of ${MSL.length}</div></div><div class="stat"><div class="label">Reminders due</div><div class="val">${att}</div></div>`}
+function setTheme(t){S.set('theme',t);document.body.setAttribute('data-theme',t);document.querySelectorAll('#theme-pick button').forEach(b=>b.classList.toggle('sel',b.dataset.theme===t))}
+$('theme-pick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTheme(b.dataset.theme)});
+function setSize(z){S.set('size',z);if(z==='normal')document.body.removeAttribute('data-size');else document.body.setAttribute('data-size',z);document.querySelectorAll('#size-pick button').forEach(b=>b.classList.toggle('sel',b.dataset.size===z))}
+$('size-pick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSize(b.dataset.size)});
+setSize(S.get('size','normal'));setTheme(S.get('theme','light'));setTimeout(()=>{const sp=$('splash');if(sp)sp.remove()},1300);
+window.addEventListener('popstate',e=>{if(rOn){rPushed=false;rClose();return}if(qOn){try{history.pushState({v:'child',q:1},'')}catch(x){}qExit();return}show((e.state&&e.state.v)||'home',true)});
+
+/* CHILD CHECK */
+const SYM=['Misses small details or makes careless mistakes in schoolwork or chores','Has trouble keeping attention on school tasks or play','Does not seem to listen when spoken to directly','Does not follow through on instructions and does not finish homework or chores','Has trouble organizing tasks and activities','Avoids or dislikes tasks that need long mental effort, like homework','Loses things needed for tasks, such as pencils, books, or toys','Is easily distracted by noises or things going on around','Is forgetful in daily activities','Fidgets with hands or feet, or squirms in the seat','Leaves their seat when they are expected to stay seated','Runs around or climbs when it is not the right time (teens: feels restless inside)','Has trouble playing or doing free-time activities quietly','Is always "on the go", as if driven by a motor','Talks too much','Blurts out answers before the question is finished','Has trouble waiting for their turn','Interrupts or butts into other people\u2019s talk or games'];
+const IMPS=['Schoolwork (reading, writing, math)','Getting along with parents and family','Getting along with other children','Following rules and daily routines (homework, bedtime)'];
+const CTXQ=['Have these behaviors been going on for at least 6 months?','Do they happen in more than one place (for example at home AND at school)?','Did some of these signs start before age 12?'];
+const SYMOPT=[['Never','This does not happen'],['Sometimes','Now and then'],['Often','Many times a week'],['Very often','Almost every day']];
+const IMPOPT=[['No problem',''],['A small problem',''],['A medium problem',''],['A big problem','']];
+const CTXOPT=[['No',''],['Yes','']];
+const ITEMS=[...SYM.map((t,i)=>({k:'sym',t,sec:i<9?'Part 1 of 4: Paying attention':'Part 2 of 4: Restless and impulsive',o:SYMOPT})),...IMPS.map(t=>({k:'imp',t:'How much of a problem is this child\u2019s behavior in: '+t+'?',sec:'Part 3 of 4: Daily life',o:IMPOPT})),...CTXQ.map(t=>({k:'ctx',t,sec:'Part 4 of 4: Last questions',o:CTXOPT}))];
+let C={s:'start',i:0,a:[],name:'',age:'10',who:'Parent or guardian'},CH=S.get('child',[]);
+let qOn=false;
+function qTop(){const m=document.querySelector('#q-bg .qmodal');if(m)m.scrollTop=0}
+function qOpen(){if(qOn)return;qOn=true;$('q-bg').classList.add('open');document.body.classList.add('noscroll');try{history.pushState({v:'child',q:1},'')}catch(e){}}
+function qClose(){qOn=false;$('q-bg').classList.remove('open');$('q-conf').classList.remove('open');document.body.classList.remove('noscroll')}
+function qExit(){$('q-conf').classList.add('open');setTimeout(()=>$('qc-keep').focus(),50)}
+function qKeep(){$('q-conf').classList.remove('open')}
+function qLeave(){qClose();C.s='start';C.i=0;C.a=[];cRender();toast('Check closed. Nothing was saved.')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rOn&&!qOn){rClose2();return}if(e.key==='Escape'&&qOn){$('q-conf').classList.contains('open')?qKeep():qExit()}});
+window.addEventListener('beforeunload',e=>{if(qOn){e.preventDefault();e.returnValue=''}});
+const LVT2={low:'Fewer signs',mid:'Some signs',high:'Many signs'};
+function qaHtml(r){const x=cCalc(r.a,r.age),row=(l,v)=>`<div class="drow"><span>${l}</span><span>${v}</span></div>`;
+let h=row('Child',esc(r.name)+', age '+r.age)+row('Date',nice(r.date))+row('Answered by',esc(r.who))+row('Result',LVT2[x.lv])+row('Attention signs',x.inat+' of 9')+row('Restless and impulsive signs',x.hyp+' of 9')+row('Problems in daily life',x.imp?'Yes':'No')+row('6+ months, 2+ places, before 12',x.ctx+' of 3 yes');
+let last='';ITEMS.forEach((it,i)=>{if(it.sec!==last){last=it.sec;h+=`<h3 class="qa-h">${it.sec}</h3>`}const v=r.a[i],flag=(it.k==='sym'||it.k==='imp')&&v>=2;h+=`<div class="qa ${flag?'flag':''}"><span>${i+1}. ${esc(it.t)}</span><b>${flag?'\u25CF ':''}${it.o[v]?it.o[v][0]:'-'}</b></div>`});
+return h+'<p style="font-size:.8rem;color:var(--muted);margin-top:.7rem;line-height:1.4">\u25CF = counted as a sign (Often or Very often) or as a medium or big problem.</p>'}
+let rOn=false,rPushed=false;
+function cView(id){const r=CH.find(x=>x.id===id);if(!r||!r.a)return toast('Answers were not saved for this check');$('r-body').innerHTML=qaHtml(r);rOn=true;$('r-bg').classList.add('open');document.body.classList.add('noscroll');document.querySelector('#r-bg .qmodal').scrollTop=0;try{history.pushState({v:'child',r:1},'');rPushed=true}catch(e){rPushed=false}}
+function rClose(){rOn=false;$('r-bg').classList.remove('open');if(!qOn)document.body.classList.remove('noscroll')}
+function rClose2(){rClose();if(rPushed){rPushed=false;try{history.back()}catch(e){}}}
+function cStart(){C.name=($('c-name').value||'').trim()||'My child';C.age=$('c-age').value;C.who=$('c-who').value;C.s='q';C.i=0;C.a=[];cRender();qOpen()}
+function cAns(v){C.a[C.i]=v;C.i++;if(C.i>=ITEMS.length)cFinish();else{cRender();qTop()}}
+function cBack(){if(C.i>0){C.i--;cRender()}else{C.s='start';cRender()}}
+function cNew(){C.s='start';cRender();window.scrollTo(0,0)}
+function cDel(id){CH=CH.filter(x=>x.id!==id);S.set('child',CH);cRender()}
+function cCalc(a,age){const thr=+age>=17?5:6,n=(x,y)=>a.slice(x,y).filter(v=>v>=2).length,inat=n(0,9),hyp=n(9,18),imp=a.slice(18,22).some(v=>v>=2),ctx=a.slice(22).filter(v=>v===1).length,A=inat>=thr,H=hyp>=thr;let lv='low';if(A||H)lv=(imp&&ctx===3)?'high':'mid';return{thr,inat,hyp,imp,ctx,A,H,lv}}
+function cFinish(){const r=cCalc(C.a,C.age);CH.unshift({id:Date.now(),date:today(),name:C.name,age:C.age,who:C.who,lv:r.lv,inat:r.inat,hyp:r.hyp,a:C.a.slice()});S.set('child',CH);dRender();C.s='done';cRender();window.scrollTo(0,0)}
+function cRender(){const b=$('c-box');if(C.s!=='q')qClose();
+if(C.s==='start'){const LVT={low:'Fewer signs',mid:'Some signs',high:'Many signs'};
+b.innerHTML=`<div class="card"><h2>Child ADHD Check</h2>
+<p style="font-size:18px;line-height:1.6;margin-bottom:10px">Answer 25 short questions about a child. It takes about 5 minutes. You get a simple result and what to do next.</p>
+<ul class="steps" style="font-size:17px"><li>Think about the <b>last 6 months</b>.</li><li>Compare with <b>other children the same age</b>.</li><li>Pick the answer that fits best. There are no wrong answers.</li></ul>
+<label class="lbl" for="c-name">Child\u2019s first name</label><input type="text" id="c-name" style="font-size:18px" value="${esc(C.name==='My child'?'':C.name)}">
+<label class="lbl" for="c-age">Child\u2019s age</label><select class="sel" id="c-age">${Array.from({length:14},(_,i)=>i+4).map(n=>`<option ${+C.age===n?'selected':''}>${n}</option>`).join('')}</select>
+<label class="lbl" for="c-who">Who is answering?</label><select class="sel" id="c-who">${['Parent or guardian','Teacher','Other adult'].map(x=>`<option ${C.who===x?'selected':''}>${x}</option>`).join('')}</select>
+<button class="btn big-btn" onclick="cStart()">Start</button></div>
+<div class="note" style="margin-bottom:14px"><b>Important:</b> This is a screening check, not a diagnosis. Only a doctor or specialist can diagnose ADHD. It follows the same rules used in well-known doctor checklists (such as the Vanderbilt scale, made for ages 6 to 12).</div>
+<div class="card"><h2>Past checks on this device</h2>${CH.length?CH.map(x=>`<div class="item"><div class="t"><b>${esc(x.name)}</b>, age ${x.age}<br>${nice(x.date)} · ${LVT[x.lv]} · Attention ${x.inat}/9 · Restless ${x.hyp}/9<br><small style="color:var(--muted)">Answered by: ${esc(x.who)}</small><br>${x.a?`<button class="btn alt" style="margin-top:.4rem;min-height:40px;padding:.3rem .8rem;font-size:.9rem" onclick="cView(${x.id})">View all answers</button>`:'<small style="color:var(--muted)">Answers not saved (older check)</small>'}</div><button class="x" aria-label="Delete" onclick="cDel(${x.id})">\u2715</button></div>`).join(''):'<div class="empty">No checks yet.</div>'}</div>`;return}
+if(C.s==='q'){const it=ITEMS[C.i],pct=Math.round(C.i/ITEMS.length*100);
+$('q-sec').textContent=it.sec;
+$('q-body').innerHTML=`<div class="prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><div style="font-weight:600;color:var(--muted);font-size:.9rem">Question ${C.i+1} of ${ITEMS.length}</div>
+<div class="big-q">${it.k==='sym'?'<span style="font-size:.6em;display:block;color:var(--muted);font-family:Inter,sans-serif;font-weight:500;margin-bottom:.3rem">How often does '+esc(C.name)+' do this?</span>':''}${esc(it.t)}</div>
+${it.o.map((o,v)=>`<button class="ans ${C.a[C.i]===v?'on':''}" onclick="cAns(${v})">${o[0]}${o[1]?'<small>'+o[1]+'</small>':''}</button>`).join('')}
+<button class="btn alt" onclick="cBack()">\u2039 Back</button>`;return}
+const r=cCalc(C.a,C.age),nm=esc(C.name);
+const typ=r.A&&r.H?'both attention problems and restless/impulsive behavior':r.A?'mostly attention problems':'mostly restless and impulsive behavior';
+let cls,title,txt;
+if(r.lv==='low'){cls='g';title='Fewer signs of ADHD';txt=`${nm} scored below the usual cutoff of ${r.thr} signs in each group. This does <b>not</b> completely rule out ADHD. If you are still worried, it is fine to talk to a doctor.`}
+else if(r.lv==='high'){cls='o';title='Many signs. Please see a doctor.';txt=`${nm} shows ${typ}, it affects daily life, and it has lasted a while and shows up in more than one place. These are the same things a doctor looks for. A professional should look more closely.`}
+else{cls='y';title='Some signs. Keep watching and ask a doctor.';txt=`${nm} shows ${typ}, but not every needed piece is clear yet (${!r.imp?'daily life does not seem much affected':'the signs may not be 6+ months, in 2+ places, or before age 12'}). Other things can look like ADHD, so it is worth asking a doctor.`}
+b.innerHTML=`<div class="res ${cls}"><h2>${title}</h2><p style="font-size:18px;line-height:1.6">${txt}</p></div>
+<div class="card"><h2>Your answers for ${nm} (age ${C.age})</h2>
+<div class="item"><div class="t">Attention signs (often or very often)</div><b>${r.inat} of 9</b></div>
+<div class="item"><div class="t">Restless and impulsive signs</div><b>${r.hyp} of 9</b></div>
+<div class="item"><div class="t">Problems in daily life</div><b>${r.imp?'Yes':'No'}</b></div>
+<div class="item"><div class="t">6+ months, 2+ places, before age 12</div><b>${r.ctx} of 3 yes</b></div>
+<p style="color:var(--muted);font-size:14px;margin-top:8px">Doctors look for ${r.thr} or more in a group. Answered by: ${esc(C.who)}.</p></div>
+<div class="card"><h2>What to do next</h2><ol class="steps" style="font-size:17px"><li>Book a visit with your child\u2019s doctor (pediatrician or family doctor). Bring or print this result.</li><li>Ask the child\u2019s <b>teacher</b> to answer the same questions. Doctors want views from home and school.</li><li>Ask the doctor to also check hearing, eyesight, sleep, and learning problems. These can look like ADHD.</li><li>Be kind to the child. These behaviors are not laziness or bad parenting.</li></ol></div>
+<div class="note" style="margin-bottom:14px">This tool does not diagnose ADHD or replace a doctor. If a child seems very sad, anxious, or talks about hurting themselves, get help right away.</div>
+<div class="noprint"><button class="btn alt big-btn" onclick="cView(${CH[0].id})">View all answers</button><button class="btn big-btn" onclick="window.print()">Print or save this result</button><button class="btn alt big-btn" onclick="cNew()">Check another child</button></div>`}
+
+/* BACKUP */
+function openSet(){const l=S.get('last_backup',null);$('set-last').textContent=l?'Last backup saved: '+nice(l)+'. Save a backup to keep your data safe or move it to another phone.':'No backup yet. Save a backup to keep your data safe or move it to another phone.';$('set-bg').classList.add('open')}
+function buildBackup(){const data={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('adhd_')){try{data[k]=JSON.parse(localStorage.getItem(k))}catch(e){data[k]=localStorage.getItem(k)}}}}catch(e){}return{app:'tiny-steps',version:1,saved:new Date().toISOString(),data}}
+function exportData(){S.set('last_backup',today());try{const b=new Blob([JSON.stringify(buildBackup(),null,1)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='tiny-steps-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);toast('Backup saved to your Downloads');openSet()}catch(e){toast('Could not save the file')}}
+function parseBackup(text){let o;try{o=JSON.parse(text)}catch(e){return{err:'That file is not a valid backup.'}}if(!o||o.app!=='tiny-steps'||!o.data||typeof o.data!=='object')return{err:'That file is not a Tiny Steps backup.'};const ks=Object.keys(o.data).filter(k=>k.startsWith('adhd_'));if(!ks.length)return{err:'That backup is empty.'};return{data:o.data,ks}}
+function applyBackup(b){try{const old=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('adhd_'))old.push(k)}old.forEach(k=>localStorage.removeItem(k));b.ks.forEach(k=>localStorage.setItem(k,JSON.stringify(b.data[k])));return true}catch(e){return false}}
+function importData(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;const r=new FileReader();r.onerror=()=>toast('Could not read the file');r.onload=()=>{const b=parseBackup(String(r.result));if(b.err)return toast(b.err);if(!confirm('Replace all the data on this device with this backup? This cannot be undone.'))return;if(applyBackup(b)){toast('Backup loaded');setTimeout(()=>location.reload(),700)}else toast('Could not load the backup')};r.readAsText(f)}
+
+/* MILESTONES */
+const MS_DEF=[['Stays with a favorite activity for 5 minutes',4,'Attention'],['Follows a 2-step instruction',4,'Attention'],['Finishes a short task before starting another',5,'Attention'],['Waits for a turn in games',4,'Self-control'],['Uses words when angry',4,'Self-control'],['Calms down within 10 minutes with a parent\u2019s help',5,'Self-control'],['Puts toys away when asked',4,'Daily living'],['Follows a routine with pictures',5,'Daily living'],['Looks up when called by name',3,'Social'],['Shares and takes turns with a friend',4,'Social']];
+const MS_CATS=[['Attention','c-Focus'],['Self-control','c-Movement'],['Daily living','c-Calm'],['Social','c-Play'],['Other','c-Play']];
+function msDefault(){return MS_DEF.map((m,i)=>({id:'ms'+i,t:m[0],a:m[1],c:m[2]}))}
+let MSL=S.get('ms_list',null),MS_D=S.get('ms_done',{}),MSEd=null;
+if(!MSL){MSL=msDefault();S.set('ms_list',MSL);const nd={};for(const k in MS_D)nd[/^\d+$/.test(k)?'ms'+k:k]=MS_D[k];MS_D=nd;S.set('ms_done',MS_D)}
+$('ms-a').innerHTML=Array.from({length:16},(_,i)=>i+2).map(n=>`<option>${n}</option>`).join('');
+function msDone(){return MSL.filter(m=>MS_D[m.id]).length}
+function mlTog(id){if(MS_D[id])delete MS_D[id];else MS_D[id]=today();S.set('ms_done',MS_D);mlRender()}
+function msOpen(id){MSEd=id||null;const m=MSL.find(x=>x.id===id);$('ms-t').textContent=m?'Edit milestone':'Add milestone';$('ms-n').value=m?m.t:'';$('ms-a').value=m?m.a:4;$('ms-c').value=m?m.c:'Attention';$('ms-del').style.display=m?'block':'none';$('ms-bg').classList.add('open');setTimeout(()=>$('ms-n').focus(),50)}
+function msClose(){$('ms-bg').classList.remove('open')}
+function msSave(){const t=$('ms-n').value.trim();if(!t){toast('Type what your child can do');return $('ms-n').focus()}const a=+$('ms-a').value,c=$('ms-c').value;if(MSEd){const m=MSL.find(x=>x.id===MSEd);m.t=t;m.a=a;m.c=c}else MSL.push({id:'mu'+Date.now(),t,a,c});S.set('ms_list',MSL);msClose();toast('Saved');mlRender()}
+function msDel(){if(!MSEd||!confirm('Delete this milestone?'))return;MSL=MSL.filter(x=>x.id!==MSEd);delete MS_D[MSEd];S.set('ms_list',MSL);S.set('ms_done',MS_D);msClose();mlRender()}
+function msReset(){if(!confirm('Go back to the sample milestones? Your changes and ticks will be removed.'))return;MSL=msDefault();MS_D={};S.set('ms_list',MSL);S.set('ms_done',MS_D);mlRender()}
+function mlRender(){const n=msDone(),tot=MSL.length;
+$('ml-box').innerHTML=`<div class="card"><h2>Milestones: ${n} of ${tot} reached</h2><div class="prog" style="height:16px"><i style="width:${tot?n/tot*100:0}%;background:var(--cat)"></i></div><p style="line-height:1.5;margin-top:.4rem">Tap the circle when your child can do it most of the time. Tap \u270E to change it. Every child grows at their own pace. If many of these are still hard, talk to the doctor.</p></div>`+
+MS_CATS.map(([c,cl])=>{const it=MSL.filter(m=>m.c===c);return it.length?`<div class="card"><h2>${c}</h2>`+it.map(m=>`<div class="act ${MS_D[m.id]?'done':''}"><button class="ck" aria-label="Mark done: ${esc(m.t)}" aria-pressed="${!!MS_D[m.id]}" onclick="mlTog('${m.id}')">${MS_D[m.id]?'\u2713':''}</button><div class="mid"><div class="nm">${esc(m.t)}</div><div style="margin-top:4px"><span class="cat ${cl}">Age ${m.a}+</span>${MS_D[m.id]?'<b style="font-size:.85rem">Reached '+nice(MS_D[m.id])+'</b>':''}</div></div><button class="x" aria-label="Edit ${esc(m.t)}" onclick="msOpen('${m.id}')">\u270E</button></div>`).join('')+'</div>':''}).join('')+
+`<div class="row"><button class="btn" onclick="msOpen()">\uFF0B Add milestone</button><button class="btn alt" onclick="msReset()">Back to sample milestones</button></div>`}
+
+/* DOCTOR PAGE */
+const DOCF=[['name','Child\u2019s name'],['dob','Date of birth'],['doctor','Doctor'],['phone','Doctor phone'],['clinic','Clinic or hospital'],['last','Last checkup'],['cond','Conditions and notes']];
+let DR=S.get('doc',{}),DREM=S.get('doc_rem',null),DMED=S.get('doc_med',[]),DVAC=S.get('doc_vac',[]),DEd=false,DQ=null;
+if(!DREM){const ad=n=>{const d=new Date();d.setDate(d.getDate()+n);return dk(d)};DREM=[{id:'r1',t:'ADHD follow-up visit',d:ad(14)},{id:'r2',t:'Hearing and vision check',d:ad(30)},{id:'r3',t:'Dental cleaning',d:ad(45)}];S.set('doc_rem',DREM)}
+const fmtD=iso=>iso?new Date(iso+'T00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'';
+const dDiff=iso=>Math.round((new Date(iso+'T00:00')-new Date(today()+'T00:00'))/864e5);
+function dEdit(){DEd=true;dRender()}
+function dSaveInfo(){DOCF.forEach(([k])=>DR[k]=$('d-'+k).value.trim());S.set('doc',DR);DEd=false;toast('Saved');dRender()}
+function dRemAdd(){const t=$('dr-t').value.trim(),d=$('dr-d').value;if(!t||!d)return toast('Add a name and a date');DREM.push({id:'r'+Date.now(),t,d});DREM.sort((a,b)=>a.d.localeCompare(b.d));S.set('doc_rem',DREM);$('dr-t').value='';$('dr-d').value='';toast('Added and saved');dRender()}
+function dRemDel(id){DREM=DREM.filter(x=>x.id!==id);S.set('doc_rem',DREM);dRender()}
+function dMedAdd(){const t=$('dm-t').value.trim();if(!t)return toast('Type the medicine name');DMED.push({id:'m'+Date.now(),t,d:$('dm-d').value.trim()});S.set('doc_med',DMED);$('dm-t').value='';$('dm-d').value='';toast('Added and saved');dRender()}
+function dMedDel(id){DMED=DMED.filter(x=>x.id!==id);S.set('doc_med',DMED);dRender()}
+function dVacAdd(){const t=$('dv-t').value.trim();if(!t)return toast('Type the vaccine name');DVAC.push({id:'v'+Date.now(),t,d:$('dv-d').value});S.set('doc_vac',DVAC);$('dv-t').value='';$('dv-d').value='';toast('Added and saved');dRender()}
+function dVacDel(id){DVAC=DVAC.filter(x=>x.id!==id);S.set('doc_vac',DVAC);dRender()}
+let DQS=S.get('doc_qs',null),DQEd=null;
+if(!DQS){const old=String(S.get('doc_note','')).split('\n').map(x=>x.trim()).filter(Boolean),base=old.length?old:['What are the next steps after this check?','Should we see a specialist, such as a developmental pediatrician or child psychologist?','What can we do at home and at school to help?'];DQS=base.map((t,i)=>({id:'q'+i,t,a:'',done:false}));S.set('doc_qs',DQS)}
+function dqOpen(id){DQEd=id||null;const q=DQS.find(x=>x.id===id);$('dq-t').textContent=q?'Edit question':'Add question';$('dq-q').value=q?q.t:'';$('dq-a').value=q?q.a:'';$('dq-del').style.display=q?'block':'none';$('dq-bg').classList.add('open');setTimeout(()=>$('dq-q').focus(),50)}
+function dqClose(){$('dq-bg').classList.remove('open')}
+function dqSave(){const t=$('dq-q').value.trim();if(!t){toast('Type your question');return $('dq-q').focus()}const a=$('dq-a').value.trim();if(DQEd){const q=DQS.find(x=>x.id===DQEd);q.t=t;q.a=a}else DQS.push({id:'q'+Date.now(),t,a,done:false});S.set('doc_qs',DQS);dqClose();toast('Saved');dRender()}
+function dqDel(){if(!DQEd||!confirm('Delete this question?'))return;DQS=DQS.filter(x=>x.id!==DQEd);S.set('doc_qs',DQS);dqClose();dRender()}
+function dqTog(id){const q=DQS.find(x=>x.id===id);q.done=!q.done;S.set('doc_qs',DQS);dRender()}
+function dqRender(){$('d-qn').textContent=DQS.length?'('+DQS.filter(q=>q.done).length+' of '+DQS.length+' asked)':'';$('d-q').innerHTML=DQS.length?DQS.map(q=>`<div class="act ${q.done?'done':''}"><button class="ck noprint" aria-label="Mark asked" aria-pressed="${q.done}" onclick="dqTog('${q.id}')">${q.done?'\u2713':''}</button><div class="mid"><div class="nm">${esc(q.t)}</div>${q.a?'<div class="ds" style="white-space:pre-wrap"><b>Answer:</b> '+esc(q.a)+'</div>':''}</div><button class="x noprint" aria-label="Edit question" onclick="dqOpen('${q.id}')">\u270E</button></div>`).join(''):'<div class="empty">No questions yet. Tap Add question.</div>'}
+function dSel(v){DQ=+v;dRender()}
+function dRender(){
+const att=DREM.filter(r=>dDiff(r.d)<=7),pl=att.length===1?'':'s';
+$('d-alert').innerHTML=att.length?`<div class="res o"><h2 style="font-size:20px">\u26A0\uFE0F ${att.length} reminder${pl} need${att.length===1?'s':''} attention: ${att.map(r=>esc(r.t)).join(', ')}</h2></div>`:'<div class="res g"><h2 style="font-size:20px">\u2705 No reminders need attention</h2></div>';
+$('d-info').innerHTML=DEd?DOCF.map(([k,l])=>`<label class="lbl" for="d-${k}">${l}</label>`+(k==='cond'?`<textarea id="d-${k}">${esc(DR[k]||'')}</textarea>`:`<input type="${k==='dob'||k==='last'?'date':k==='phone'?'tel':'text'}" id="d-${k}" value="${esc(DR[k]||'')}" ${k==='dob'||k==='last'?'class="sel"':''}>`)).join('')+'<button class="btn" onclick="dSaveInfo()">Save info</button>':DOCF.map(([k,l])=>{let v=DR[k];if(!v)v='<span style="color:var(--muted)">Not set</span>';else if(k==='dob'||k==='last')v=fmtD(v);else if(k==='phone')v=`<a href="tel:${esc(v)}">${esc(v)}</a>`;else v=esc(v);return `<div class="drow"><span>${l}</span><span>${v}</span></div>`}).join('')+'<button class="btn alt noprint" onclick="dEdit()">Edit info</button>';
+$('d-rem').innerHTML=DREM.length?DREM.map(r=>{const d=dDiff(r.d);let st,col,sub;if(d<0){st='Overdue';col='overdue';sub=`Was due ${-d} day${d===-1?'':'s'} ago`}else if(d===0){st='Due today';col='soon';sub='Today'}else if(d<=7){st='Due soon';col='soon';sub=`In ${d} day${d===1?'':'s'}`}else{st='Upcoming';col='upcoming';sub=`In ${d} days`}
+return `<div class="act"><span style="font-size:28px">\uD83D\uDD14</span><div class="mid"><div class="nm">${esc(r.t)}</div><div class="ds">${sub} \u00B7 ${fmtD(r.d)}</div><span class="badge ${col}" style="margin-top:6px">${st}</span></div><button class="x noprint" aria-label="Remove ${esc(r.t)}" onclick="dRemDel('${r.id}')">\u2715</button></div>`}).join(''):'<div class="empty">No reminders yet.</div>';
+$('d-med').innerHTML=DMED.length?DMED.map(m=>`<div class="act"><span style="font-size:28px">\uD83D\uDC8A</span><div class="mid"><div class="nm">${esc(m.t)}</div>${m.d?'<div class="ds">'+esc(m.d)+'</div>':''}</div><button class="x noprint" aria-label="Remove ${esc(m.t)}" onclick="dMedDel('${m.id}')">\u2715</button></div>`).join(''):'<div class="empty">No medications added.</div>';
+$('d-vac').innerHTML=DVAC.length?DVAC.map(v=>`<div class="act"><span style="font-size:28px">\uD83D\uDC89</span><div class="mid"><div class="nm">${esc(v.t)}</div>${v.d?'<div class="ds">'+fmtD(v.d)+'</div>':''}</div><button class="x noprint" aria-label="Remove ${esc(v.t)}" onclick="dVacDel('${v.id}')">\u2715</button></div>`).join(''):'<div class="empty">No vaccinations added.</div>';
+const c=CH[0],LV={low:'Fewer signs',mid:'Some signs',high:'Many signs'};
+$('d-app').innerHTML=`<div class="drow"><span>Latest ADHD check</span><span>${c?esc(c.name)+', age '+c.age+'<br>'+LV[c.lv]+' · Attention '+c.inat+'/9 · Restless '+c.hyp+'/9<br>'+nice(c.date):'<span style="color:var(--muted)">Not done yet</span>'}</span></div><div class="drow"><span>Milestones reached</span><span>${msDone()} of ${MSL.length}</span></div><div class="drow"><span>Routine jobs done today</span><span>${(KD[today()]||[]).length}</span></div>`;
+dqRender();const rec=CH.find(x=>x.id===DQ)||CH[0];
+$('d-qa').innerHTML=CH.length?(CH.length>1?`<select class="sel noprint" style="margin-bottom:.6rem" onchange="dSel(this.value)" aria-label="Choose a check">${CH.map(x=>`<option value="${x.id}" ${x.id===rec.id?'selected':''}>${esc(x.name)}, age ${x.age} \u00B7 ${nice(x.date)}</option>`).join('')}</select>`:'')+(rec.a?qaHtml(rec):'<div class="empty">Answers were not saved for this older check. Do a new check to see all answers here.</div>'):'<div class="empty">No Child ADHD Check yet.</div><button class="btn alt noprint" onclick="show(\'child\')">Start a check</button>'}
+
+/* FOOD */
+const FMEALS=[['🌅','Breakfast'],['🍌','Morning snack'],['🍚','Lunch'],['🥪','Afternoon snack'],['🍲','Dinner']];
+const FGR=[['🥚','Protein','eggs, fish, chicken, tofu, beans'],['🍎','Fruits','banana, mango, apple, papaya'],['🥦','Vegetables','carrots, squash, leafy greens, tomato'],['🍚','Rice, bread, oats','rice, whole-grain bread, oats, sweet potato'],['🥛','Dairy or calcium','milk, yogurt, cheese']];
+let FD=S.get('food',{});
+function fDay(){const k=today();return FD[k]=FD[k]||{m:{},g:[],w:0}}
+function fSave(){S.set('food',FD)}
+function fAte(i){const d=fDay(),m=d.m[i]=d.m[i]||{ate:false,t:''};m.ate=!m.ate;fSave();fRender()}
+function fText(i,v){const d=fDay(),m=d.m[i]=d.m[i]||{ate:false,t:''};m.t=v.trim();fSave()}
+function fGroup(i){const d=fDay(),k=d.g.indexOf(i);k<0?d.g.push(i):d.g.splice(k,1);fSave();fRender()}
+function fWater(n){const d=fDay();d.w=d.w===n?n-1:n;fSave();fRender()}
+function fNote(){S.set('food_note',$('f-note').value);toast('Saved')}
+function fRender(){const d=fDay(),mn=FMEALS.filter((x,i)=>d.m[i]&&d.m[i].ate).length;
+$('f-box').innerHTML=`<div class="stats"><div class="stat"><div class="label">Meals</div><div class="val">${mn} of ${FMEALS.length}</div></div><div class="stat"><div class="label">Food groups</div><div class="val">${d.g.length} of ${FGR.length}</div></div><div class="stat"><div class="label">Water</div><div class="val">${d.w} of 6</div></div></div>
+<div class="card"><h2>Water today</h2><div class="row">${[1,2,3,4,5,6].map(n=>`<button class="chip ${n<=d.w?'on':''}" aria-label="Glass ${n}" aria-pressed="${n<=d.w}" onclick="fWater(${n})">🥛</button>`).join('')}</div><p style="color:var(--muted);font-size:.9rem;margin-top:.5rem">Tap a glass each time your child drinks one.</p></div>
+<div class="card"><h2>Meals and snacks</h2>${FMEALS.map((m,i)=>{const e=d.m[i]||{ate:false,t:''};return `<div class="act ${e.ate?'done':''}"><button class="ck" aria-label="Ate ${m[1]}" aria-pressed="${e.ate}" onclick="fAte(${i})">${e.ate?'\u2713':''}</button><div class="mid"><div class="nm">${m[0]} ${m[1]}</div><input type="text" class="meal-in" placeholder="What did they eat?" value="${esc(e.t)}" aria-label="What did your child eat at ${m[1]}" onchange="fText(${i},this.value)"></div></div>`}).join('')}</div>
+<div class="card"><h2>Food groups today</h2><p style="color:var(--muted);font-size:.9rem;margin-bottom:.6rem">Tap each group your child ate at least once today.</p>${FGR.map((g,i)=>`<button class="task ${d.g.includes(i)?'done':''}" aria-pressed="${d.g.includes(i)}" onclick="fGroup(${i})"><span class="tk">${d.g.includes(i)?'\u2713':''}</span><span class="te">${g[0]}</span><span>${g[1]}<br><small style="font-weight:400;color:var(--muted);font-size:.8em">${g[2]}</small></span></button>`).join('')}</div>`}
+
+/* KID ROUTINE */
+const KR_DEF={morning:[['🌅','Wake up on time'],['🪥','Brush teeth'],['🧼','Wash face'],['👕','Get dressed'],['🛏️','Make the bed'],['🥣','Eat breakfast'],['🎒','Pack school bag']],after:[['👟','Put shoes and bag away'],['🍎','Eat a snack'],['📚','Do homework'],['⚽','Play or go outside'],['🧹','Help with one chore']],evening:[['🍽️','Eat dinner'],['🛁','Take a bath'],['👚','Put on pajamas'],['🪥','Brush teeth'],['👔','Get clothes ready for tomorrow'],['📖','Read a book'],['😴','Lights out on time']]};
+const KR_SEC=[['morning','☀️ Morning'],['after','🎒 After school'],['evening','🌙 Evening']];
+function kDefault(){const t={};let n=0;for(const k in KR_DEF)t[k]=KR_DEF[k].map(x=>({id:'t'+(n++),e:x[0],t:x[1]}));return t}
+let KT=S.get('kr_tasks',null);if(!KT){KT=kDefault();S.set('kr_tasks',KT)}
+let KD=S.get('kr_done',{}),KE=false,KP=S.get('kr_proud',{});
+function kTog(id){const l=KD[K]=KD[K]||[],i=l.indexOf(id);i<0?l.push(id):l.splice(i,1);S.set('kr_done',KD);kRender()}
+function kAdd(k){const v=$('k-in-'+k).value.trim();if(!v)return;KT[k].push({id:'c'+Date.now(),e:'⭐',t:v});S.set('kr_tasks',KT);kRender()}
+function kRm(k,id){KT[k]=KT[k].filter(x=>x.id!==id);S.set('kr_tasks',KT);kRender()}
+function kEdit(){KE=!KE;kRender()}
+function kReset(){if(confirm('Go back to the sample list? Your own tasks will be removed.')){KT=kDefault();S.set('kr_tasks',KT);kRender()}}
+function kProud(){KP[K]=$('k-proud').value;S.set('kr_proud',KP);toast('Saved')}
+function kRender(){const all=KR_SEC.flatMap(s=>KT[s[0]]),d=(KD[K]||[]).filter(id=>all.some(x=>x.id===id)),tot=all.length,n=d.length,pct=tot?Math.round(n/tot*100):0;
+const msg=n===0?'Let\u2019s start with one small thing!':n===tot&&tot?'All done! Be proud of yourself! 🌟':n<tot/2?'Nice start! Keep going.':'Great job, almost there!';
+$('k-box').innerHTML=`<div class="card"><h2>My Day: ${nice(K)}</h2><p style="font-size:18px;line-height:1.5;margin-bottom:6px">Tap a job when it is done. Missed one? That is okay. Jobs you add are saved on this phone.</p><div class="prog" style="height:18px"><i style="width:${pct}%;background:var(--cat)"></i></div><div style="font-weight:800;font-size:18px">${n} of ${tot} done. ${msg}</div></div>`+
+KR_SEC.map(([k,name])=>`<div class="card"><h2>${name}</h2>`+KT[k].map(x=>KE?`<div class="task edit"><span class="te">${x.e}</span><span style="flex:1">${esc(x.t)}</span><button class="x" aria-label="Remove ${esc(x.t)}" onclick="kRm('${k}','${x.id}')">\u2715</button></div>`:`<button class="task ${d.includes(x.id)?'done':''}" aria-pressed="${d.includes(x.id)}" onclick="kTog('${x.id}')"><span class="tk">${d.includes(x.id)?'\u2713':''}</span><span class="te">${x.e}</span><span>${esc(x.t)}</span></button>`).join('')+`<div class="row" style="margin-top:6px"><input type="text" id="k-in-${k}" placeholder="Add my own job (example: Feed the dog)" style="flex:1;min-width:160px" onkeydown="if(event.key==='Enter')kAdd('${k}')"><button class="btn" style="margin-top:0" onclick="kAdd('${k}')">Add</button></div>`+`</div>`).join('')+
+`<div class="card"><h2>⭐ Something I did well today</h2><textarea id="k-proud" style="font-size:18px">${esc(KP[K]||'')}</textarea><button class="btn" onclick="kProud()">Save</button></div>
+<div class="row"><button class="btn alt" onclick="kEdit()">${KE?'Done editing':'Edit my list'}</button>${KE?'<button class="btn alt" onclick="kReset()">Back to sample list</button>':''}</div>`}
+
+/* JOURNAL */
+let JE=S.get('journal',{});const K=today();$('j-d').textContent=nice(K);
+(()=>{const e=JE[K]||{};$('j-a').value=e.a||'';$('j-b').value=e.b||'';$('j-c').value=e.c||''})();
+function jSave(){JE[K]={a:$('j-a').value,b:$('j-b').value,c:$('j-c').value};S.set('journal',JE);toast('Saved');jRender()}
+function jDel(x){delete JE[x];S.set('journal',JE);jRender()}
+function jRender(){const ks=Object.keys(JE).sort().reverse();$('j-list').innerHTML=ks.length?ks.map(x=>{const e=JE[x];return `<div class="item"><div class="t"><b>${nice(x)}</b><br>${e.a?'Went okay: '+esc(e.a)+'<br>':''}${e.b?'On my mind: '+esc(e.b)+'<br>':''}${e.c?'Tomorrow: '+esc(e.c):''}</div><button class="x" aria-label="Delete entry" onclick="jDel('${x}')">✕</button></div>`}).join(''):'<div class="empty">No entries yet. Write one line to start.</div>'}
+
+/* RECREATIONAL */
+const PL_DEF=[['Dance and Freeze','Movement',5,'Play some music and dance. When the music stops, freeze like a statue.'],['Tidy-Up Race','Focus',5,'Set the timer and put away toys before it rings.'],['Belly Breathing','Calm',3,'Put a hand on your tummy. Smell the flower, blow out the candle.'],['Simon Says','Focus',8,"Give silly commands. Only follow them when you hear 'Simon says'."],['Animal Walk','Movement',5,'Walk like a bear, hop like a frog, crawl like a snake.'],['Block Tower','Focus',10,'Build the tallest tower you can. Take turns adding blocks.'],['Walk Outside with Parent','Movement',5,'Walk outside with a parent. Look for trees, birds, and clouds.']];
+let PT=S.get('play_tasks',null);if(!PT){PT=PL_DEF.map((x,i)=>({id:'p'+i,t:x[0],c:x[1],m:x[2],d:x[3]}));S.set('play_tasks',PT)}
+const PL_OLD={'Sayaw at Freeze':0,'Karera sa Ligpit':1,'Hininga sa Tiyan':2,'Sabi ni Simon':3,'Lakad-Hayop':4,'Tore ng Bloke':5,'Walk Outside with Parent':6},PL_CAT={Galaw:'Movement',Kalma:'Calm',Laro:'Play'};
+if(!S.get('play_en',false)){PT=PT.map(x=>{const i=PL_OLD[x.t];if(i!==undefined&&/^p\d$/.test(x.id))return{id:x.id,t:PL_DEF[i][0],c:PL_DEF[i][1],m:x.m,d:PL_DEF[i][3]};return Object.assign({},x,{c:PL_CAT[x.c]||x.c})});S.set('play_tasks',PT);S.set('play_en',true)}
+let PD=S.get('play_done',{}),PE=false,PA=null,pLeft=0,pEnd=0,pIv=null;
+function pDone(){return PD[today()]||[]}
+function pMark(id,on){const k=today(),l=PD[k]=PD[k]||[],i=l.indexOf(id);if(on&&i<0)l.push(id);if(!on&&i>=0)l.splice(i,1);S.set('play_done',PD)}
+function pTog(id){pMark(id,!pDone().includes(id));pRender()}
+function pStart(id){const a=PT.find(x=>x.id===id);if(!a)return;clearInterval(pIv);PA=id;pLeft=a.m*60;pRun();pPanel();window.scrollTo(0,0)}
+function pRun(){pEnd=Date.now()+pLeft*1000;clearInterval(pIv);pIv=setInterval(pTick,500)}
+function pTick(){pLeft=Math.max(0,Math.ceil((pEnd-Date.now())/1000));if(pLeft<=0)pFinish();else pClock()}
+function pPause(){if(pIv){clearInterval(pIv);pIv=null}else if(PA&&pLeft>0)pRun();pPanel()}
+function pReset(){clearInterval(pIv);pIv=null;PA=null;pPanel()}
+function pFinish(){clearInterval(pIv);pIv=null;if(PA)pMark(PA,true);toast('All done! Great job! 🎉');try{navigator.vibrate&&navigator.vibrate([300,100,300])}catch(e){}try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.connect(a.destination);o.start();setTimeout(()=>o.stop(),500)}catch(e){}pPanel(true);pRender()}
+function pClock(){const c=$('p-clock');if(c){c.textContent=String(Math.floor(pLeft/60)).padStart(2,'0')+':'+String(pLeft%60).padStart(2,'0');document.title=pIv?c.textContent+' · Tiny Steps':'Tiny Steps — ADHD Journal'}}
+function pPanel(fin){const a=PT.find(x=>x.id===PA),b=$('p-panel');
+if(!a){b.innerHTML=fin?'<div style="font-size:22px;font-weight:900">🎉 All done! Great job!</div>':'<div style="font-size:18px;font-weight:800">⏱️ Pick an activity and press ▶</div>';PA=null;return}
+b.innerHTML=`<div style="font-weight:800;color:var(--muted)">Now doing</div><div style="font-family:'Lora',serif;font-size:clamp(20px,5.5vw,24px);font-weight:700">${esc(a.t)}</div><div id="p-clock" style="font-family:'Lora',serif;font-size:clamp(56px,20vw,84px);font-weight:700;margin:4px 0"></div><div class="row" style="justify-content:center"><button class="btn" style="margin-top:0" onclick="pPause()">${pIv?'Pause':'Resume'}</button><button class="btn alt" style="margin-top:0" onclick="pReset()">Stop</button></div>`;pClock()}
+function pEdit(){PE=!PE;$('p-editbtn').textContent=PE?'Done editing':'Edit list';pRender()}
+function pRm(id){PT=PT.filter(x=>x.id!==id);S.set('play_tasks',PT);if(PA===id)pReset();pRender()}
+function pAdd(){const t=$('p-n').value.trim();if(!t){$('p-n').focus();return toast('Type a name first')}PT.push({id:'u'+Date.now(),t,c:$('p-c').value,m:+$('p-m').value,d:$('p-d').value.trim()});S.set('play_tasks',PT);['p-n','p-d'].forEach(i=>$(i).value='');toast('Added and saved');pRender()}
+function pRender(){const d=pDone(),n=PT.filter(x=>d.includes(x.id)).length;$('p-count').textContent=`(${n} of ${PT.length} done)`;
+$('p-list').innerHTML=PT.length?PT.map(x=>`<div class="act ${d.includes(x.id)?'done':''}"><button class="ck" aria-label="Mark ${esc(x.t)} done" aria-pressed="${d.includes(x.id)}" onclick="pTog('${x.id}')">${d.includes(x.id)?'\u2713':''}</button><div class="mid"><div class="nm">${esc(x.t)}</div><div style="margin-top:4px"><span class="cat c-${x.c}">${x.c}</span><b>${x.m} min</b></div>${x.d?'<div class="ds">'+esc(x.d)+'</div>':''}</div>${PE?`<button class="x" aria-label="Remove ${esc(x.t)}" onclick="pRm('${x.id}')">\u2715</button>`:`<button class="play" aria-label="Start ${esc(x.t)}" onclick="pStart('${x.id}')">\u25B6</button>`}</div>`).join(''):'<div class="empty">No activities. Add one below.</div>'}
+
+/* MOOD */
+let MD=S.get('mood',{}),cur=MD[K]||{m:0,e:0,f:0,n:''};$('m-d').textContent=nice(K);
+const O={'m-mood':['😞','😕','😐','🙂','😄'],'m-en':['🪫','😴','🙂','⚡','🚀'],'m-fo':['🌫️','🌀','🙂','🎯','🔥']},F={'m-mood':'m','m-en':'e','m-fo':'f'},LV=['Low','Meh','Okay','Good','Great'];
+function mChips(id){$(id).innerHTML=O[id].map((e,i)=>`<button class="chip ${cur[F[id]]===i+1?'on':''}" onclick="cur['${F[id]}']=${i+1};mChips('${id}')" aria-label="${LV[i]}">${e}<small>${LV[i]}</small></button>`).join('')}
+function mSave(){cur.n=$('m-nt').value;if(!cur.m&&!cur.e&&!cur.f)return toast('Pick at least one');MD[K]=cur;S.set('mood',MD);toast('Saved');mChart()}
+function mChart(){const days=[];for(let i=6;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);days.push(dk(x))}
+$('m-bars').innerHTML=days.map(x=>{const v=(MD[x]||{}).m||0;return `<div class="bar" style="height:${v*18}%;${v?'':'background:var(--line)'}"><span>${nice(x).slice(0,3)}</span></div>`}).join('');
+const E=Object.values(MD).filter(x=>x.m&&x.e);
+if(E.length>=3){const hi=E.filter(x=>x.e>=4),lo=E.filter(x=>x.e<=2),av=a=>a.reduce((s,x)=>s+x.m,0)/a.length;$('m-ins').textContent=hi.length&&lo.length?`On high-energy days your mood averages ${av(hi).toFixed(1)}/5, versus ${av(lo).toFixed(1)}/5 on low-energy days.`:'Keep checking in. Patterns show up after a few days.'}else $('m-ins').textContent='Check in on 3 days to see patterns.'}
+
+$('m-nt').value=cur.n||'';Object.keys(O).forEach(mChips);
+cRender();fRender();$('f-note').value=S.get('food_note','');mlRender();dRender();kRender();jRender();pRender();pPanel();mChart();
+{let tb=S.get('tab','home');show(T.some(x=>x[0]===tb)?tb:'home',true)}
+</script></body></html>
